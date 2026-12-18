@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tesla authorization code</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; color: #1d1d1f; }
+  h1 { font-size: 1.4rem; }
+  code { display: block; word-break: break-all; background: #f5f5f7; border: 1px solid #d2d2d7; border-radius: 8px; padding: 12px; font-size: 1rem; }
+  button { margin-top: 12px; padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 8px; background: #1d1d1f; color: #fff; cursor: pointer; }
+  .muted { color: #6e6e73; font-size: 0.9rem; }
+  .err { color: #b00020; }
+</style>
+</head>
+<body>
+<h1>Tesla authorization</h1>
+<div id="out"></div>
+<p class="muted">Paste this code back to Taggart. It expires within a few minutes and can only be used once.</p>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var out = document.getElementById("out");
+  var code = params.get("code");
+  var error = params.get("error");
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c]; }); }
+  if (error) {
+    out.innerHTML = '<p class="err">Tesla returned an error: ' + esc(error) + (params.get("error_description") ? " (" + esc(params.get("error_description")) + ")" : "") + '</p>';
+    return;
+  }
+  if (!code) {
+    out.innerHTML = '<p class="muted">No authorization code in this link. This page shows the code after you approve access on Tesla\'s sign-in page.</p>';
+    return;
+  }
+  out.innerHTML = '<p>Your authorization code:</p><code id="code">' + esc(code) + '</code><button id="copy" type="button">Copy code</button> <span id="msg" class="muted"></span>';
+  document.getElementById("copy").addEventListener("click", function () {
+    var done = function () { document.getElementById("msg").textContent = "Copied."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById("code"));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { document.execCommand("copy"); done(); } catch (e) { document.getElementById("msg").textContent = "Select the code and copy it manually."; }
+    }
+  });
+})();
+</script>
+</body>
+</html>
